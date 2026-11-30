@@ -188,6 +188,8 @@ public class MediorderBilling {
 					billed.setExtInfo(Constants.FLD_EXT_MEDIORDER_STOCKENTRY_ID, stockEntry.getId());
 					coreModelService.save(billed);
 				});
+	}
+
 	/**
 	 * An editable encounter of today on the coverage and of the mandator, which
 	 * already contains the mediorder billing text. Regular encounters of the day
