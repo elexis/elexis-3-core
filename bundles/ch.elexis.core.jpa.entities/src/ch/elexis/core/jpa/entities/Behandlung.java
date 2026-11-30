@@ -77,7 +77,7 @@ public class Behandlung extends AbstractEntityWithId implements EntityWithId, En
 	@JoinTable(name = "behdl_dg_joint", joinColumns = @JoinColumn(name = "BehandlungsID", referencedColumnName = "id"), inverseJoinColumns = @JoinColumn(name = "DiagnoseID", referencedColumnName = "id"))
 	private List<Diagnosis> diagnoses;
 
-	@OneToMany(fetch = FetchType.EAGER, mappedBy = "behandlung", cascade = CascadeType.REFRESH)
+	@OneToMany(fetch = FetchType.EAGER, mappedBy = "behandlung", cascade = { CascadeType.REFRESH, CascadeType.REMOVE })
 	@OrderBy("klasse ASC, leistungenCode ASC")
 	private List<Verrechnet> billed;
 
