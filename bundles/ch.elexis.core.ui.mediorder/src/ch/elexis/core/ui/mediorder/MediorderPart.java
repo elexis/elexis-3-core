@@ -1660,14 +1660,35 @@ public class MediorderPart implements IRefreshablePart {
 			return;
 		}
 		IPatient stockPatient = stock != null && stock.getOwner() != null ? stock.getOwner().asIPatient() : null;
-		if (historyFocusPatient != null && stock != null
-				&& (stockPatient == null || !historyFocusPatient.getId().equals(stockPatient.getId()))) {
-			historyFocusPatient = null;
-			historyFocusBlobId = null;
+		if (isHistoryFocusOnOtherPatient(stock, stockPatient)) {
+			clearHistoryFocus();
 		}
 		IPatient patient = historyFocusPatient != null ? historyFocusPatient : stockPatient;
 		historyBrowser.setText(
 				historyRenderer.renderSections(historyBuilder.buildSections(patient, stock, historyFocusBlobId)));
+	}
+
+	/**
+	 * Test if the history focus set by {@link #showHistory(IPatient, String)}
+	 * belongs to another patient than the selected stock. Without a selected stock
+	 * the focus is kept, as {@link #showHistory(IPatient, String)} may clear the
+	 * selection.
+	 *
+	 * @param stock        the selected stock, may be <code>null</code>
+	 * @param stockPatient the owner of the selected stock, may be <code>null</code>
+	 * @return <code>true</code> if the history focus is set and belongs to another
+	 *         patient
+	 */
+	private boolean isHistoryFocusOnOtherPatient(IStock stock, IPatient stockPatient) {
+		if (historyFocusPatient == null || stock == null) {
+			return false;
+		}
+		return stockPatient == null || !historyFocusPatient.getId().equals(stockPatient.getId());
+	}
+
+	private void clearHistoryFocus() {
+		historyFocusPatient = null;
+		historyFocusBlobId = null;
 	}
 
 	/**
