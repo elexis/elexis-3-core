@@ -38,7 +38,6 @@ import ch.elexis.core.jpa.entities.EntityWithId;
 import ch.elexis.core.jpa.entities.Invoice;
 import ch.elexis.core.jpa.entities.Kontakt;
 import ch.elexis.core.jpa.entities.LabOrder;
-import ch.elexis.core.jpa.model.provider.JpaProviderAdapter;
 import ch.elexis.core.jpa.model.util.OtherModelUtil;
 import ch.elexis.core.model.Deleteable;
 import ch.elexis.core.model.IContact;
@@ -81,6 +80,7 @@ public abstract class AbstractModelService implements IModelService {
 
 	private List<String> blockEventTopics;
 
+	@Override
 	public <T> Optional<T> load(String id, Class<T> clazz, boolean includeDeleted, boolean refreshCache,
 			Set<String> eagerFetchAttributes) {
 		// Only implemented in Quarkus Hibernation
@@ -268,7 +268,7 @@ public abstract class AbstractModelService implements IModelService {
 						identifiable.clearRefresh();
 					}
 					if (identifiable.getUpdated() != null) {
-						PortableServiceLoader.get(IContextService.class).postEvent(ElexisEventTopics.EVENT_UPDATE,
+						postEvent(ElexisEventTopics.EVENT_UPDATE,
 								identifiable,
 								Collections.singletonMap(ElexisEventTopics.PROPKEY_UPDATED, identifiable.getUpdated()));
 						identifiable.clearUpdated();
@@ -352,7 +352,7 @@ public abstract class AbstractModelService implements IModelService {
 								i.clearRefresh();
 							}
 							if (i.getUpdated() != null) {
-								PortableServiceLoader.get(IContextService.class).postEvent(
+								postEvent(
 										ElexisEventTopics.EVENT_UPDATE, i,
 										Collections.singletonMap(ElexisEventTopics.PROPKEY_UPDATED, i.getUpdated()));
 								i.clearUpdated();
@@ -576,12 +576,19 @@ public abstract class AbstractModelService implements IModelService {
 
 	@Override
 	public void postEvent(String topic, Object object) {
+		postEvent(topic, object, null);
+	}
+
+	private void postEvent(String topic, Object object, Map<String, Object> additionalProperties) {
 		if (getEventAdmin() != null) {
 			if (blockEventTopics != null && blockEventTopics.contains(topic)) {
 				return;
 			}
 			Map<String, Object> properties = new HashMap<>();
 			properties.put(ElexisEventTopics.ECLIPSE_E4_DATA, object);
+			if (additionalProperties != null) {
+				properties.putAll(additionalProperties);
+			}
 			Event event = new Event(topic, properties);
 			getEventAdmin().postEvent(event);
 		} else {
