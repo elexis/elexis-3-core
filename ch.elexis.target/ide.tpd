@@ -6,16 +6,6 @@ maven MavenDependencies scope=compile dependencyDepth=none missingManifest=gener
 		artifactId="org.eclipse.jdt.annotation"
 		version="2.0.0"
 	}
-	dependency {
-		groupId="io.quarkus.arc"
-		artifactId="arc"
-		version="3.32.0"
-	}
-	dependency {
-		groupId="io.smallrye.common"
-		artifactId="smallrye-common-annotation"
-		version="2.14.0"
-	}
 }
 location "https://download.elexis.info/elexis/target/2025-03-java21/" {
 	// justj.21
@@ -225,4 +215,9 @@ location "https://download.elexis.info/elexis/target/2025-03-java21/" {
 	org.eclipse.e4.ui.workbench.swt.nl_fr
 	org.eclipse.e4.ui.workbench.swt.nl_it
 	com.googlecode.libphonenumber
+	// quarkus
+	io.smallrye.common.smallrye-common-annotation
+	io.quarkus.arc
+	io.quarkus.vertx
+
 }
