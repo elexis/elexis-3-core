@@ -5592,6 +5592,8 @@ public class Messages extends NLS {
 	public static String DicomViewer_UrlConfiguredButPathNeeded;
 	public static String DicomViewer_Viewer;
 
+	public static String HeaderInsurance;
+
 	static { // load message values from bundle file
 		NLS.initializeMessages(BUNDLE_NAME, Messages.class);
 	}
