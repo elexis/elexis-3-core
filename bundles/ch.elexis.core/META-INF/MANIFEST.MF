@@ -70,3 +70,4 @@ Require-Bundle: ch.elexis.core.l10n;bundle-version="3.13.0",
  org.jdom.2;bundle-version="2.0.6",
  org.jsoup;bundle-version="1.18.1"
 Eclipse-BundleShape: dir
+Service-Component: OSGI-INF/ch.elexis.core.model.billable.DiscountBillableStoreToStringContribution.xml
