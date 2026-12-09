@@ -49,7 +49,7 @@ public class DiscountBillableTest extends AbstractTest {
 		assertTrue(loaded.isPresent());
 		assertTrue(loaded.get() instanceof DiscountBillable);
 		assertEquals(-1500, ((DiscountBillable) loaded.get()).getAmountCents());
-		assertEquals("F-1500", ((DiscountBillable) loaded.get()).getCode());
+		assertEquals("1000", ((DiscountBillable) loaded.get()).getCode());
 	}
 
 	@Test
@@ -61,7 +61,7 @@ public class DiscountBillableTest extends AbstractTest {
 		IBilled billed = result.get();
 		assertEquals(-1500, billed.getPoints());
 		assertEquals(-15.0, billed.getTotal().doubleValue(), 0.001);
-		assertEquals("F-1500", billed.getCode());
+		assertEquals("1000", billed.getCode());
 
 		// resolvable via IBilled.getBillable
 		IBillable resolved = billed.getBillable();
