@@ -61,6 +61,8 @@
         <setEntry value="com.opencsv@default:default"/>
         <setEntry value="com.sun.xml.bind.jaxb-osgi@default:default"/>
         <setEntry value="info.elexis.target.hapi.fhir@default:default"/>
+        <setEntry value="io.quarkus.arc@default:default"/>
+        <setEntry value="io.smallrye.common.smallrye-common-annotation@default:default"/>
         <setEntry value="jakarta.activation-api@default:default"/>
         <setEntry value="jakarta.annotation-api@default:default"/>
         <setEntry value="jakarta.el-api@default:default"/>
@@ -163,7 +165,8 @@
         <setEntry value="ch.elexis.core.jpa.datasource@3:true"/>
         <setEntry value="ch.elexis.core.jpa.entities@default:false"/>
         <setEntry value="ch.elexis.core.jpa.logging.slf4j@default:false"/>
-        <setEntry value="ch.elexis.core.jpa@default:default"/>
+        <setEntry value="ch.elexis.core.jpa.model@default:default"/>
+        <setEntry value="ch.elexis.core.jpa@default:true"/>
         <setEntry value="ch.elexis.core.l10n@default:default"/>
         <setEntry value="ch.elexis.core.logging.default_configuration@default:false"/>
         <setEntry value="ch.elexis.core.model@default:false"/>
