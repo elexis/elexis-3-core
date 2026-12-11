@@ -513,6 +513,12 @@
             id="ch.elexis.core.ui.preferences.SystemPreferencePage"
             name="%page.name.2">
       </page>
+      <!-- no aclallow:all keywordReference: only visible to ict-administrator/poweruser -->
+      <page
+            class="ch.elexis.core.ui.preferences.ConfigExportImportPreferencePage"
+            id="ch.elexis.core.ui.preferences.ConfigExportImportPreferencePage"
+            name="%elexis.configExportImportPrefs">
+      </page>
       <page
             category="ch.elexis.preferences.UserPreferences"
             class="ch.elexis.core.ui.preferences.ServiceDiagnosePrefs"

@@ -5595,6 +5595,25 @@ public class Messages extends NLS {
 
 	public static String HeaderInsurance;
 
+	public static String ConfigExportImport_Description;
+	public static String ConfigExportImport_Scope;
+	public static String ConfigExportImport_ScopeGlobal;
+	public static String ConfigExportImport_ScopeUser;
+	public static String ConfigExportImport_User;
+	public static String ConfigExportImport_Whitelist;
+	public static String ConfigExportImport_Browse;
+	public static String ConfigExportImport_DryRun;
+	public static String ConfigExportImport_Export;
+	public static String ConfigExportImport_Import;
+	public static String ConfigExportImport_ExportOk;
+	public static String ConfigExportImport_ImportOk;
+	public static String ConfigExportImport_NoChanges;
+	public static String ConfigExportImport_ChangesPreview;
+	public static String ConfigExportImport_ConfirmImport;
+	public static String ConfigExportImport_Error;
+	public static String ConfigExportImport_NoUser;
+	public static String ConfigExportImport_NoRight;
+
 	static { // load message values from bundle file
 		NLS.initializeMessages(BUNDLE_NAME, Messages.class);
 	}
