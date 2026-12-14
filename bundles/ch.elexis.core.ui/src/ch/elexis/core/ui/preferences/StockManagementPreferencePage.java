@@ -93,6 +93,7 @@ public class StockManagementPreferencePage extends PreferencePage implements IWo
 	private Label lblDefaultArticleProvider;
 	private Button btnMachineOutlayPartialPackages;
 	private Button btnMachineStoreOnlyStockArticles;
+	private Button btnMachineRespectMaximumStock;
 	private Button btnMachineOutlayByPatient;
 
 	private Button btnStoreBelow;
@@ -434,6 +435,14 @@ public class StockManagementPreferencePage extends PreferencePage implements IWo
 				Preferences.INVENTORY_MACHINE_STORE_ONLY_STOCKED_ARTICLES_DEFAULT);
 		btnMachineStoreOnlyStockArticles.setSelection(storeOnlyStockedArticles);
 
+		btnMachineRespectMaximumStock = new Button(compositeDetail, SWT.CHECK);
+		btnMachineRespectMaximumStock.setLayoutData(new GridData(SWT.LEFT, SWT.CENTER, false, false, 4, 1));
+		btnMachineRespectMaximumStock
+				.setText(Messages.StockManagementPreferencePage_btnMachineRespectMaximumStock_text);
+		boolean respectMaximumStock = configService.get(Preferences.INVENTORY_MACHINE_RESPECT_MAXIMUM_STOCK,
+				Preferences.INVENTORY_MACHINE_RESPECT_MAXIMUM_STOCK_DEFAULT);
+		btnMachineRespectMaximumStock.setSelection(respectMaximumStock);
+
 		btnMachineOutlayByPatient = new Button(compositeDetail, SWT.CHECK);
 		btnMachineOutlayByPatient.setLayoutData(new GridData(SWT.LEFT, SWT.CENTER, false, false, 4, 1));
 		btnMachineOutlayByPatient.setText(Messages.StockManagementPreferencePage_btnMachineOutlayByPatient_text);
@@ -579,6 +588,8 @@ public class StockManagementPreferencePage extends PreferencePage implements IWo
 				btnMachineOutlayPartialPackages.getSelection());
 		getPreferenceStore().setValue(Preferences.INVENTORY_MACHINE_STORE_ONLY_STOCKED_ARTICLES,
 				btnMachineStoreOnlyStockArticles.getSelection());
+		getPreferenceStore().setValue(Preferences.INVENTORY_MACHINE_RESPECT_MAXIMUM_STOCK,
+				btnMachineRespectMaximumStock.getSelection());
 		getPreferenceStore().setValue(Preferences.INVENTORY_ORDER_TRIGGER,
 				btnStoreBelow.getSelection() ? Preferences.INVENTORY_ORDER_TRIGGER_BELOW
 						: Preferences.INVENTORY_ORDER_TRIGGER_EQUAL);
