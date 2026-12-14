@@ -201,6 +201,10 @@ public class Preferences {
 	// exist a stock entry in the machine stock)
 	public static final String INVENTORY_MACHINE_STORE_ONLY_STOCKED_ARTICLES = "inventory/machineStoreOnlyStockedArticles"; //$NON-NLS-1$
 	public static final boolean INVENTORY_MACHINE_STORE_ONLY_STOCKED_ARTICLES_DEFAULT = false;
+	// do not accept articles for stocking if the resulting stock would exceed
+	// the maximum stock defined on the stock entry of the machine stock
+	public static final String INVENTORY_MACHINE_RESPECT_MAXIMUM_STOCK = "inventory/machineRespectMaximumStock"; //$NON-NLS-1$
+	public static final boolean INVENTORY_MACHINE_RESPECT_MAXIMUM_STOCK_DEFAULT = false;
 	// Should the stock commissioning system suspend its outlay
 	public static final String INVENTORY_MACHINE_SUSPEND_OUTLAY = "inventory/machineOutlaySuspended"; //$NON-NLS-1$
 	public static final boolean INVENTORY_MACHINE_SUSPEND_OUTLAY_DEFAULT = false;

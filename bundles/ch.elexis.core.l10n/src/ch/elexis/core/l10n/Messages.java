@@ -4410,6 +4410,7 @@ public class Messages extends NLS {
 	public static String StockDetailComposite_availableInStock;
 	public static String StockManagementPreferencePage_btnMachineOutlayPartialPackages_text;
 	public static String StockManagementPreferencePage_btnStoreOnlyStockeArticles_text;
+	public static String StockManagementPreferencePage_btnMachineRespectMaximumStock_text;
 	public static String StockManagementPreferencePage_btnMachineOutlayByPatient_text;
 	public static String StockManagementPreferencePage_btnPreferMandatorOwnedStocks_text;
 	public static String StockManagementPreferencePage_group_text;
