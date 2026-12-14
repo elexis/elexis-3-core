@@ -19,8 +19,8 @@ public class BillLabResultOnCreationTemplateTaskDescriptor {
 				.isEmpty();
 
 		Map<String, String> triggerParam = new HashMap<>();
-		triggerParam.put("topic", "info/elexis/po/create");
-		triggerParam.put("class", "ch.elexis.data.LabResult");
+		triggerParam.put("topic", "info/elexis/model/create");
+		triggerParam.put("class", "ch.elexis.core.model.LabResult");
 
 		if (templateRequired) {
 			String referenceId = "template_" + BillLabResultOnCreationIdentifiedRunnable.RUNNABLE_ID;

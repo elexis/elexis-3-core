@@ -99,24 +99,30 @@ public class BillLabResultOnCreationIdentifiedRunnable implements IIdentifiedRun
 		String createOrOpenConsultation(IPatient patient);
 	}
 
-	private IBillable getKonsVerrechenbar(IEncounter kons) {
+	private IBillable getKonsVerrechenbar(IEncounter kons) throws TaskException {
 		if (kons.getCoverage() != null) {
 			Map<Object, Object> context = PortableServiceLoader.get(ICodeElementService.class).createContext(kons);
 			if (kons.getDate().isAfter(LocalDate.of(2025, 12, 31))) {
+				String tardocKonsCode = getTardocConsCode(kons.getMandator());
 				Optional<ICodeElement> tardoc = PortableServiceLoader.get(ICodeElementService.class)
-						.loadFromString("TARDOC", getTardocConsCode(kons.getMandator()), context);
+						.loadFromString("TARDOC", tardocKonsCode, context);
 				if (tardoc.isPresent()) {
 					return (IBillable) tardoc.get();
+				} else {
+					throw new TaskException(TaskException.EXECUTION_ERROR, "Could not load TARDOC " + tardocKonsCode);
 				}
 			} else {
 				Optional<ICodeElement> tarmed = PortableServiceLoader.get(ICodeElementService.class)
 						.loadFromString("Tarmed", "00.0010", context);
 				if (tarmed.isPresent()) {
 					return (IBillable) tarmed.get();
+				} else {
+					throw new TaskException(TaskException.EXECUTION_ERROR, "Could not load Tarmed 00.0010");
 				}
 			}
 		}
-		return null;
+		throw new TaskException(TaskException.EXECUTION_ERROR,
+				"Konsultation " + kons.getId() + " does not have a coverage.");
 	}
 
 	private boolean isLabResultReady(ILabResult labResult) {
@@ -302,16 +308,13 @@ public class BillLabResultOnCreationIdentifiedRunnable implements IIdentifiedRun
 					}
 				}
 				if (addCons) {
+					logger.info(String.format("Adding missing tarmed/tardoc to [%s]", kons.getLabel()));
 					IBillable consVerrechenbar = getKonsVerrechenbar(kons);
-					if (consVerrechenbar != null) {
-						Result<?> result = PortableServiceLoader.get(IBillingService.class).bill(consVerrechenbar, kons,
-								1);
-						if (!result.isOK()) {
-							throw new TaskException(TaskException.EXECUTION_ERROR, result);
-						}
-						PortableServiceLoader.get(IContextService.class).postEvent(ElexisEventTopics.EVENT_UPDATE,
-								kons);
+					Result<?> result = PortableServiceLoader.get(IBillingService.class).bill(consVerrechenbar, kons, 1);
+					if (!result.isOK()) {
+						throw new TaskException(TaskException.EXECUTION_ERROR, result);
 					}
+					PortableServiceLoader.get(IContextService.class).postEvent(ElexisEventTopics.EVENT_UPDATE, kons);
 				}
 			}
 		}
