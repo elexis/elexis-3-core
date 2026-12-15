@@ -56,7 +56,7 @@ public class TestContext implements IContext {
 					}
 				}
 			}
-			Optional<Class<?>> modelInterface = getModelInterface(object);
+			Optional<Class<?>> modelInterface = IContext.getModelInterface(object);
 			if (modelInterface.isPresent()) {
 				if (object.equals(context.get(modelInterface.get().getName()))) {
 					// object is already in the context do nothing otherwise loop happens
@@ -67,17 +67,6 @@ public class TestContext implements IContext {
 				context.put(object.getClass().getName(), object);
 			}
 		}
-	}
-
-	private Optional<Class<?>> getModelInterface(Object object) {
-		Class<?>[] interfaces = object.getClass().getInterfaces();
-		for (Class<?> interfaze : interfaces) {
-			if (interfaze.getName().startsWith("ch.elexis.core.model")
-					&& !interfaze.getName().contains("Identifiable")) {
-				return Optional.of(interfaze);
-			}
-		}
-		return Optional.empty();
 	}
 
 	@Override

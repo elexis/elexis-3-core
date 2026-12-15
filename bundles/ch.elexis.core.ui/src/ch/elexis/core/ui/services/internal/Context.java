@@ -47,7 +47,7 @@ public class Context implements IContext {
 	protected void setTyped(Object object, boolean ignoreModifier) {
 		if (object != null) {
 			Object previous = null;
-			Optional<Class<?>> modelInterface = getModelInterface(object);
+			Optional<Class<?>> modelInterface = IContext.getModelInterface(object);
 			if (modelInterface.isPresent()) {
 				if (object.equals(context.get(modelInterface.get().getName()))) {
 					// object is already in the context do nothing otherwise loop happens
@@ -75,17 +75,6 @@ public class Context implements IContext {
 		} else {
 			throw new IllegalArgumentException("object must not be null, use #removeTyped"); //$NON-NLS-1$
 		}
-	}
-
-	private Optional<Class<?>> getModelInterface(Object object) {
-		Class<?>[] interfaces = object.getClass().getInterfaces();
-		for (Class<?> interfaze : interfaces) {
-			if (interfaze.getName().startsWith("ch.elexis.core.model") //$NON-NLS-1$
-					&& !interfaze.getName().contains("Identifiable")) { //$NON-NLS-1$
-				return Optional.of(interfaze);
-			}
-		}
-		return Optional.empty();
 	}
 
 	@Override

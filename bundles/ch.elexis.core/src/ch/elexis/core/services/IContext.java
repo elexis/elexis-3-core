@@ -1,6 +1,10 @@
 package ch.elexis.core.services;
 
 import java.util.Optional;
+import java.util.Set;
+
+import ch.elexis.core.model.Deleteable;
+import ch.elexis.core.model.Identifiable;
 
 public interface IContext {
 
@@ -57,4 +61,30 @@ public interface IContext {
 	 * @param object
 	 */
 	public void setNamed(String name, Object object);
+
+	/**
+	 * Base model interfaces that must not be used as typed context key.
+	 */
+	Set<String> BASE_MODEL_INTERFACES = Set.of(Identifiable.class.getName(), Deleteable.class.getName());
+
+	/**
+	 * Get the model interface of the given object, used as key for
+	 * {@link #setTyped(Object)} and {@link #getTyped(Class)}. Any direct interface
+	 * of the object's class that resides in a <code>*.model</code> package (core or
+	 * contributed model bundles) is considered a model interface, except the base
+	 * interfaces in {@link #BASE_MODEL_INTERFACES}.
+	 *
+	 * @param object the object, must not be <code>null</code>
+	 * @return the model interface, or {@link Optional#empty()} if the object does
+	 *         not implement a model interface
+	 */
+	static Optional<Class<?>> getModelInterface(Object object) {
+		for (Class<?> interfaze : object.getClass().getInterfaces()) {
+			String name = interfaze.getName();
+			if (name.contains(".model.") && !name.contains("Identifiable") && !BASE_MODEL_INTERFACES.contains(name)) { // $NON-NLS-1$
+				return Optional.of(interfaze);
+			}
+		}
+		return Optional.empty();
+	}
 }
