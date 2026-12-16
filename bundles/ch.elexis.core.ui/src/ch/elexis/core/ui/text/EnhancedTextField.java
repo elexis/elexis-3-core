@@ -599,7 +599,8 @@ public class EnhancedTextField extends Composite implements IRichTextDisplay {
 			// Wenn der macroKey gedrückt wurde, das Wort rückwärts von der
 			// aktuellen Position
 			// bis zum letzten whitespace scannen.
-			if (e.text.equals(macroKey)) {
+			// Existing profiles may have a blank macro key. Deletions also send empty text.
+			if (StringUtils.isNotBlank(macroKey) && e.text.equals(macroKey)) {
 				StringBuilder s = new StringBuilder();
 				int start = e.start;
 				while (--start >= 0) {

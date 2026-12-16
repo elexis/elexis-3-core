@@ -50,7 +50,11 @@ public class UserTextPref extends FieldEditorPreferencePage implements IWorkbenc
 	@Override
 	protected void createFieldEditors() {
 		for (int i = 0; i < fields.length; i++) {
-			addField(new StringFieldEditor(fields[i], texte[i], getFieldEditorParent()));
+			StringFieldEditor editor = new StringFieldEditor(fields[i], texte[i], getFieldEditorParent());
+			if (EnhancedTextField.MACRO_KEY.equals(fields[i])) {
+				editor.setEmptyStringAllowed(false);
+			}
+			addField(editor);
 		}
 		Set<String> makroNames = makros.keySet();
 		for (String name : makroNames) {
@@ -104,5 +108,6 @@ public class UserTextPref extends FieldEditorPreferencePage implements IWorkbenc
 	@Override
 	protected void performDefaults() {
 		this.initialize();
+		checkState();
 	}
 }
