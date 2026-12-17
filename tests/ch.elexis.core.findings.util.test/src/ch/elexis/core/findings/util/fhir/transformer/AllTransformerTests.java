@@ -16,7 +16,7 @@ import ch.elexis.core.services.IModelService;
 @RunWith(Suite.class)
 @SuiteClasses({ CoverageICoverageTransformerTest.class, OrganizationIOrganizationTransformerTest.class,
 		AppointmentTerminTransformerTest.class, SlotTerminTransformerTest.class, TaskReminderTransformerTest.class,
-		CareTeamIUserGroupTransformerTest.class })
+		CareTeamIUserGroupTransformerTest.class, ChargeItemDefinitionICodeElementTransformerTest.class })
 public class AllTransformerTests {
 
 	private static IFhirTransformerRegistry transformerRegistry;
