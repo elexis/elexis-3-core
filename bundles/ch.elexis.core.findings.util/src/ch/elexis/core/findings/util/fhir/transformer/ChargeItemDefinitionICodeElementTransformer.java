@@ -48,7 +48,7 @@ import jakarta.inject.Inject;
 @Component(property = IFhirTransformer.TRANSFORMERID + "=ChargeItemDefinition.ICodeElement")
 public class ChargeItemDefinitionICodeElementTransformer implements IFhirTransformer<ChargeItemDefinition, ICodeElement> {
 
-	private static final String CANONICAL_BASE_URL = "http://elexis.info/fhir/ChargeItemDefinition";
+	public static final String CANONICAL_BASE_URL = "http://elexis.info/fhir/ChargeItemDefinition";
 
 	@Inject
 	@Reference

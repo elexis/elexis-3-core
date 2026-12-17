@@ -2,6 +2,7 @@ package ch.elexis.core.findings.util.fhir.transformer.helper;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -14,6 +15,7 @@ import ch.elexis.core.findings.codes.CodingSystem;
 import ch.elexis.core.findings.codes.MedicamentCoding;
 import ch.elexis.core.model.ICodeElement;
 import ch.elexis.core.services.ICodeElementService;
+import ch.elexis.core.services.ICodeElementService.CodeElementTyp;
 import ch.elexis.core.services.ICodeElementServiceContribution;
 
 public class CodeSystemUtil {
@@ -95,7 +97,9 @@ public class CodeSystemUtil {
 
 	/**
 	 * Loads an {@link ICodeElement} if the resp. entry is available within the
-	 * {@link CodeableConcept}
+	 * {@link CodeableConcept}. Primary resolution is via the Elexis codeelement
+	 * system URL; as a fallback, codings with a foreign (external) system URL are
+	 * resolved by code across all billable (service and article) contributions.
 	 *
 	 * @param codeElementService required to load the entry
 	 * @param codeableConcept
@@ -115,6 +119,31 @@ public class CodeSystemUtil {
 			}
 		}
 
+		// fallback: foreign system URL, resolve by code across billable contributions
+		for (Coding coding : codings) {
+			if (StringUtils.isNotBlank(coding.getCode())) {
+				Optional<ICodeElement> loaded = loadByCodeAcrossBillableContributions(codeElementService,
+						coding.getCode());
+				if (loaded.isPresent()) {
+					return loaded;
+				}
+			}
+		}
+
+		return Optional.empty();
+	}
+
+	private static Optional<ICodeElement> loadByCodeAcrossBillableContributions(ICodeElementService codeElementService,
+			String code) {
+		Map<Object, Object> context = codeElementService.createContext();
+		for (CodeElementTyp typ : new CodeElementTyp[] { CodeElementTyp.SERVICE, CodeElementTyp.ARTICLE }) {
+			for (ICodeElementServiceContribution contribution : codeElementService.getContributionsByTyp(typ)) {
+				Optional<ICodeElement> loaded = contribution.loadFromCode(code, context);
+				if (loaded.isPresent()) {
+					return loaded;
+				}
+			}
+		}
 		return Optional.empty();
 	}
 
