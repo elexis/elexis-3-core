@@ -28,6 +28,7 @@ before upload). Use `-U` to make maven pick up new SNAPSHOT builds.
 * `ch.elexis.core`
 * `ch.elexis.core.cdi` (portable dependency injection)
 * `ch.elexis.core.findings`
+* `ch.elexis.core.findings.util` (FHIR transformers, CDI-ready via `@Dependent` + jandex)
 * `ch.elexis.core.documents` (1 quarkus biased dependency)
 * `ch.elexis.core.hl7.v2x`
 * `ch.elexis.core.importer.div`
