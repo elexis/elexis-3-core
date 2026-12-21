@@ -4,6 +4,8 @@ Bundle-Name: Elexis 3 Core Services Rcp
 Bundle-SymbolicName: ch.elexis.core.services.rcp
 Bundle-Vendor: elexis.ch
 Bundle-Version: 3.14.0.qualifier
+Bundle-ActivationPolicy: lazy
+Bundle-RequiredExecutionEnvironment: JavaSE-21
 Import-Package: ch.elexis.core.httpclient,
  com.google.common.cache;version="[33.4.0,34.0.0)",
  com.google.gson;version="2.12.1",
@@ -42,17 +44,18 @@ Require-Bundle: ch.rgw.utility;bundle-version="3.14.0",
  ch.elexis.core.jpa.entities;bundle-version="3.14.0",
  ch.elexis.core.ee.openapi;bundle-version="3.14.0",
  ch.elexis.core.fhir.model;bundle-version="3.14.0",
- org.eclipse.persistence.core;bundle-version="4.0.10"
-Service-Component: OSGI-INF/EEDependentConfigService.xml,
- OSGI-INF/EEDependentXidService.xml,
- OSGI-INF/LegacyConfigService.xml,
+ org.eclipse.persistence.core;bundle-version="4.0.5"
+Service-Component: OSGI-INF/ConfigService.xml,
+ OSGI-INF/EEConfigService.xml,
+ OSGI-INF/EEUserService.xml,
+ OSGI-INF/EEXidService.xml,
+ OSGI-INF/UserService.xml,
  OSGI-INF/ch.elexis.core.services.rcp.EEDependentServicesActivator.xml,
  OSGI-INF/ch.elexis.core.services.rcp.RoleBasedAccessControlService.xml,
  OSGI-INF/ch.elexis.core.services.rcp.StickerService.xml,
  OSGI-INF/ch.elexis.core.services.rcp.StockCommissioningSystemDriverFactories.xml,
  OSGI-INF/ch.elexis.core.services.rcp.StockCommissioningSystemService.xml,
  OSGI-INF/ch.elexis.core.services.rcp.TraceService.xml,
- OSGI-INF/ch.elexis.core.services.rcp.UserService.xml,
  OSGI-INF/ch.elexis.core.services.rcp.eenv.ElexisEnvironmentServiceActivator.xml,
  OSGI-INF/ch.elexis.core.services.rcp.eenv.OcrMyPdfService.xml,
  OSGI-INF/ch.elexis.core.services.rcp.es.ElexisServerService.xml,
@@ -63,7 +66,25 @@ Service-Component: OSGI-INF/EEDependentConfigService.xml,
  OSGI-INF/ch.elexis.core.services.rcp.internal.GsonProviderService.xml,
  OSGI-INF/ch.elexis.core.services.rcp.internal.HttpClientProviderService.xml
 Automatic-Module-Name: ch.elexis.core.services.rcp
-Bundle-ActivationPolicy: lazy
-Bundle-RequiredExecutionEnvironment: JavaSE-21
 Export-Package: ch.elexis.core.services.rcp.holder,
  ch.elexis.core.services.rcp.oauth2
+Service-Component: OSGI-INF/ConfigService.xml,
+ OSGI-INF/EEConfigService.xml,
+ OSGI-INF/EEUserService.xml,
+ OSGI-INF/EEXidService.xml,
+ OSGI-INF/UserService.xml,
+ OSGI-INF/ch.elexis.core.services.rcp.EEDependentServicesActivator.xml,
+ OSGI-INF/ch.elexis.core.services.rcp.RoleBasedAccessControlService.xml,
+ OSGI-INF/ch.elexis.core.services.rcp.StickerService.xml,
+ OSGI-INF/ch.elexis.core.services.rcp.StockCommissioningSystemDriverFactories.xml,
+ OSGI-INF/ch.elexis.core.services.rcp.StockCommissioningSystemService.xml,
+ OSGI-INF/ch.elexis.core.services.rcp.TraceService.xml,
+ OSGI-INF/ch.elexis.core.services.rcp.eenv.ElexisEnvironmentServiceActivator.xml,
+ OSGI-INF/ch.elexis.core.services.rcp.eenv.OcrMyPdfService.xml,
+ OSGI-INF/ch.elexis.core.services.rcp.es.ElexisServerService.xml,
+ OSGI-INF/ch.elexis.core.services.rcp.holder.ElexisServerServiceHolder.xml,
+ OSGI-INF/ch.elexis.core.services.rcp.holder.StickerServiceHolder.xml,
+ OSGI-INF/ch.elexis.core.services.rcp.holder.StockCommissioningServiceHolder.xml,
+ OSGI-INF/ch.elexis.core.services.rcp.internal.EnvVarsLoginContributor.xml,
+ OSGI-INF/ch.elexis.core.services.rcp.internal.GsonProviderService.xml,
+ OSGI-INF/ch.elexis.core.services.rcp.internal.HttpClientProviderService.xml
