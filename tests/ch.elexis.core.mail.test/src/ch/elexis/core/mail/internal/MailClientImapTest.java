@@ -81,32 +81,20 @@ public class MailClientImapTest {
 		assertTrue(accounts.isEmpty());
 	}
 
-	public void aassgetMailsInFolder() throws MessagingException, IOException {
-		MailAccount account = new MailAccount();
-		account.setId("testImapAccount");
-		account.setType(TYPE.IMAP);
-		account.setUsername("igidev@medevit.at");
-		account.setPassword("AL6Gz#5l!f");
-		account.setHost("imap.world4you.com");
-		account.setPort("143");
-
-		List<IMAPMailMessage> messages = client.getMessages(account, "ElexisInbox", false, false);
-		for (IMAPMailMessage message : messages) {
-
-			String subject = message.getSubject();
-			String sentDate = message.getSentDate().toString();
-			String messageContent = message.getText();
-			String attachFiles;
-
-			System.out.println("\t Subject: " + subject);
-			System.out.println("\t Sent Date: " + sentDate);
-			System.out.println("\t Message: " + messageContent);
-		}
+	/**
+	 * Newer GreenMail versions (e.g. 2.1.18, not yet 2.1.3) enable STARTTLS in the
+	 * sessions they create, which fails in the OSGi test runtime ("Could not
+	 * convert socket to TLS"). The tests (and the test accounts, starttls=false)
+	 * use plain connections, so switch STARTTLS off - works with both versions.
+	 */
+	private static Session plainSession(Session session, String protocol) {
+		session.getProperties().setProperty("mail." + protocol + ".starttls.enable", Boolean.FALSE.toString());
+		return session;
 	}
 
 	@Test
 	public void getMailsInFolderSimpleMail() throws MessagingException, IOException {
-		Session smtpSession = greenMail.getSmtp().createSession();
+		Session smtpSession = plainSession(greenMail.getSmtp().createSession(), "smtp");
 		Message msg = new MimeMessage(smtpSession);
 		msg.setFrom(new InternetAddress("foo@example.com"));
 		msg.addRecipient(Message.RecipientType.TO, new InternetAddress(user.getEmail()));
@@ -123,7 +111,7 @@ public class MailClientImapTest {
 	@Test
 	public void getMailsInFolderComplexMail()
 			throws AddressException, MessagingException, URISyntaxException, IOException {
-		Session smtpSession = greenMail.getSmtp().createSession();
+		Session smtpSession = plainSession(greenMail.getSmtp().createSession(), "smtp");
 		Message msg = new MimeMessage(smtpSession);
 		msg.setFrom(new InternetAddress("Foo Bar <foo@example.com>"));
 		msg.addRecipient(Message.RecipientType.TO, new InternetAddress(user.getEmail()));
@@ -160,13 +148,13 @@ public class MailClientImapTest {
 
 	@Test
 	public void moveMailInImap() throws MessagingException {
-		final IMAPStore store = greenMail.getImap().createStore();
+		final IMAPStore store = (IMAPStore) plainSession(greenMail.getImap().createSession(), "imap").getStore("imap");
 		store.connect(user.getLogin(), user.getPassword());
 		Folder folder = store.getFolder("archive");
 		folder.create(Folder.HOLDS_FOLDERS | Folder.HOLDS_MESSAGES);
 		store.close();
 
-		Session smtpSession = greenMail.getSmtp().createSession();
+		Session smtpSession = plainSession(greenMail.getSmtp().createSession(), "smtp");
 		Message msg = new MimeMessage(smtpSession);
 		msg.setFrom(new InternetAddress("foo@example.com"));
 		msg.addRecipient(Message.RecipientType.TO, new InternetAddress(user.getEmail()));
