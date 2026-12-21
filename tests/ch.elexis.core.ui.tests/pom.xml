@@ -977,11 +977,6 @@
             </dependency>
             <dependency>
               <type>eclipse-plugin</type>
-              <artifactId>io.curity.oauth-filter</artifactId>
-              <version>0.0.0</version>
-            </dependency>
-            <dependency>
-              <type>eclipse-plugin</type>
               <artifactId>org.eclipse.e4.ui.css.core</artifactId>
               <version>0.0.0</version>
             </dependency>

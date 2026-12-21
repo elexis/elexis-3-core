@@ -5,13 +5,16 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 
 import org.junit.After;
@@ -195,28 +198,10 @@ public class CoreModelServiceTest {
 	}
 
 	@Test
-	public void multiThreadConcurrent() throws InterruptedException {
-		ExecutorService service = Executors.newCachedThreadPool();
-		for (int i = 0; i < 1000; i++) {
-			service.execute(new CreatePerson(i));
-		}
-		// wait for executor to terminate
-		service.shutdown();
-		service.awaitTermination(5, TimeUnit.SECONDS);
-		service = Executors.newCachedThreadPool();
-		for (int i = 0; i < 1000; i++) {
-			service.execute(new QueryPerson(i));
-		}
-		// wait for executor to terminate
-		service.shutdown();
-		service.awaitTermination(5, TimeUnit.SECONDS);
-		service = Executors.newCachedThreadPool();
-		for (int i = 0; i < 1000; i++) {
-			service.execute(new RemovePerson(i));
-		}
-		// wait for executor to terminate
-		service.shutdown();
-		service.awaitTermination(5, TimeUnit.SECONDS);
+	public void multiThreadConcurrent() throws Exception {
+		executeConcurrently(1000, CreatePerson::new);
+		executeConcurrently(1000, QueryPerson::new);
+		executeConcurrently(1000, RemovePerson::new);
 
 		IQuery<IPerson> query = modelService.getQuery(IPerson.class);
 		query.and(ModelPackage.Literals.IPERSON__LAST_NAME, COMPARATOR.LIKE, "%lastname %");
@@ -406,6 +391,29 @@ public class CoreModelServiceTest {
 	public void getLastUpdateOnEmptyTable() {
 		long lastUpdate = modelService.getHighestLastUpdate(IAppointment.class);
 		assertTrue(lastUpdate == 0);
+	}
+
+	/**
+	 * Runs <code>count</code> tasks concurrently and waits until all of them have
+	 * finished. Fails if they do not finish in time, and rethrows the failure
+	 * (e.g. an assertion) of any task - an exception in a plain
+	 * {@link ExecutorService#execute(Runnable)} task would go unnoticed.
+	 */
+	private void executeConcurrently(int count, IntFunction<Runnable> taskFactory) throws Exception {
+		ExecutorService service = Executors.newCachedThreadPool();
+		try {
+			List<Future<?>> futures = new ArrayList<>();
+			for (int i = 0; i < count; i++) {
+				futures.add(service.submit(taskFactory.apply(i)));
+			}
+			service.shutdown();
+			assertTrue("tasks did not finish in time", service.awaitTermination(5, TimeUnit.MINUTES));
+			for (Future<?> future : futures) {
+				future.get();
+			}
+		} finally {
+			service.shutdownNow();
+		}
 	}
 
 	private class CreatePerson implements Runnable {
