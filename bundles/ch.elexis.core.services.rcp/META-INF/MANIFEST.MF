@@ -40,7 +40,9 @@ Require-Bundle: ch.rgw.utility;bundle-version="3.14.0",
  ch.elexis.core;bundle-version="3.14.0",
  ch.elexis.core.cdi;bundle-version="3.14.0",
  ch.elexis.core.jpa.entities;bundle-version="3.14.0",
- ch.elexis.core.ee.openapi;bundle-version="3.14.0"
+ ch.elexis.core.ee.openapi;bundle-version="3.14.0",
+ ch.elexis.core.fhir.model;bundle-version="3.14.0",
+ org.eclipse.persistence.core;bundle-version="4.0.10"
 Service-Component: OSGI-INF/EEDependentConfigService.xml,
  OSGI-INF/EEDependentXidService.xml,
  OSGI-INF/LegacyConfigService.xml,
