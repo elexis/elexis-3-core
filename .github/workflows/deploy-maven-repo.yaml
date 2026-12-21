@@ -1,0 +1,74 @@
+name: Deploy Static Maven Repo
+
+# Builds the reusable (non-OSGi) bundles and publishes them as a static
+# maven repository to download.elexis.info, where plain (non-Tycho) maven
+# builds can consume them without any credentials:
+#
+#   https://download.elexis.info/elexis/<branch>/maven/elexis-3-core/
+#
+# See ch.elexis.sdk/maven-packages.md for the consumer configuration.
+# Manual dispatch only for now; tests run in build-p2-site.yaml on every push.
+
+env:
+  BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+  DEPLOY_SECRET: ${{ secrets.SSH_PRIVATE_KEY_ED25519_BASE64 }}
+  DOCKER_BUILD_IMAGE: ghcr.io/elexis/docker-build:2025-03-java21
+  # Single line on purpose: a folded block scalar would insert spaces that
+  # break the -pl argument. ch.elexis.core.findings.util is added once its
+  # non-OSGi pre-work is done. -am also builds/deploys the reactor dependencies
+  # of these modules, so that consumers can resolve them transitively.
+  MODULES: "ch.elexis.core.l10n,ch.rgw.utility,ch.elexis.core,ch.elexis.core.cdi,ch.elexis.core.services,ch.elexis.core.fhir.mapper.r4,ch.elexis.core.findings,ch.elexis.core.documents,ch.elexis.core.hl7.v2x,ch.elexis.core.importer.div,ch.elexis.core.mail,ch.elexis.core.spotlight,ch.elexis.core.webdav,ch.elexis.core.tasks.model,ch.elexis.core.text.docx"
+
+on:
+  workflow_dispatch:
+
+# Serialize runs: concurrent deploys could corrupt maven-metadata.xml on the server.
+concurrency:
+  group: maven-repo-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, Linux, x64, Docker]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: pull docker image ${{ env.DOCKER_BUILD_IMAGE }}
+        run: docker pull ${{ env.DOCKER_BUILD_IMAGE }}
+
+      - name: build and deploy to local file repository
+        run: |
+          rm -rf target/maven-repo
+          docker run --rm --init \
+            -v "$(pwd)":/usr/src/mymaven \
+            -v "$(eval echo ~$USER)/m2-${{ env.BRANCH_NAME }}":/root/.m2 \
+            -w /usr/src/mymaven \
+            -e MAVEN_OPTS="-javaagent:ch.elexis.sdk/lombok-1.18.48.jar" \
+            ${{ env.DOCKER_BUILD_IMAGE }} \
+            mvn -V -B -T 1C -f bundles/pom.xml -pl ${{ env.MODULES }} -am \
+            clean deploy -DskipTests \
+            -DaltDeploymentRepository=static::default::file:///usr/src/mymaven/target/maven-repo
+
+      - name: prune old snapshot builds (keep latest + 5 previous per version)
+        run: |
+          command -v python3 >/dev/null || { echo "python3 is required on the runner"; exit 1; }
+          python3 ch.elexis.sdk/prune-maven-repo.py target/maven-repo --keep-newest 6
+
+      - name: publish to download.elexis.info
+        run: |
+          eval $(ssh-agent -s)
+          ssh-add <(echo "${{ env.DEPLOY_SECRET }}" | base64 -d)
+          # NOTE: no --delete here, older versions must be kept on the server
+          rsync -aiv --mkpath -e ssh target/maven-repo/ \
+            deploy@download.medelexis.ch:download.elexis.info/elexis/${{ env.BRANCH_NAME }}/maven/elexis-3-core/
+          eval $(ssh-agent -k)
+
+      - name: verify publication
+        run: |
+          curl -fsSL "https://download.elexis.info/elexis/${{ env.BRANCH_NAME }}/maven/elexis-3-core/ch/elexis/core/ch.rgw.utility/maven-metadata.xml" \
+            | grep -q "ch.rgw.utility" \
+            && echo "static maven repo is reachable" \
+            || { echo "published repo is not reachable"; exit 1; }

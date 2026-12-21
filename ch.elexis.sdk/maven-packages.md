@@ -4,6 +4,20 @@ In order to re-use Elexis bundles in Non-Tycho Maven projects, and allow for dif
 to be used, a "clean non-eclipse biased stack" is made available.
 
 These maven packages are available via https://github.com/orgs/elexis/packages
+and as a static maven repository that requires no credentials, via
+`https://download.elexis.info/elexis/<branch>/maven/elexis-3-core/`, e.g.:
+
+```xml
+<repository>
+	<id>elexis.maven</id>
+	<url>https://download.elexis.info/elexis/master/maven/elexis-3-core</url>
+	<snapshots><enabled>true</enabled></snapshots>
+</repository>
+```
+
+The static repository keeps the latest plus the 5 previous timestamped
+SNAPSHOT builds per version (pruned by `ch.elexis.sdk/prune-maven-repo.py`
+before upload). Use `-U` to make maven pick up new SNAPSHOT builds.
 
 ## State of available packages
 
@@ -51,14 +65,23 @@ These maven packages are available via https://github.com/orgs/elexis/packages
 
 * `ch.elexis.core.hl7.v2x` do not include lib folder into package, moving to target failed
 * * `ch.elexis.core.text.docx` reduce libraries in lib folder
-* Create GitHub Action to build/deploy all packages
+* Create GitHub Action to build/deploy all packages -> done, see `.github/workflows/deploy-maven-repo.yaml` (static repo) and `deploy-maven.yaml` (GitHub Packages)
 
 
 ## Build and publish
 
-Currently executed manually using `run-maven-deploy.sh`
+Two manual workflows exist (both `workflow_dispatch` only, self-hosted runner):
 
-The maven bundles are NOT being built and published on each build run. There exists a separate action to do so.
+* `.github/workflows/deploy-maven-repo.yaml` builds the bundles listed in its
+  `MODULES` variable and publishes them as a static maven repository to
+  `download.elexis.info/elexis/<branch>/maven/elexis-3-core/` (rsync without
+  `--delete`, no credentials needed by consumers). SNAPSHOT builds are pruned
+  to the latest plus 5 previous ones per version before upload.
+* `.github/workflows/deploy-maven.yaml` deploys to GitHub Packages
+  (`https://maven.pkg.github.com/elexis/packages`, consumers need a PAT with
+  `read:packages`). Kept during the transition.
+
+The maven bundles are NOT being built and published on each build run.
 
 
 
