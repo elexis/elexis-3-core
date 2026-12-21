@@ -86,11 +86,6 @@
 						</dependency>
 						<dependency>
 							<type>eclipse-plugin</type>
-							<artifactId>com.jcraft.jsch</artifactId>
-							<version>0.0.0</version>
-						</dependency>
-						<dependency>
-							<type>eclipse-plugin</type>
 							<artifactId>org.eclipse.emf.ecore</artifactId>
 							<version>0.0.0</version>
 						</dependency>
