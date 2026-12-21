@@ -355,11 +355,6 @@
             </dependency>
             <dependency>
               <type>eclipse-plugin</type>
-              <artifactId>jakarta.servlet-api</artifactId>
-              <version>0.0.0</version>
-            </dependency>
-            <dependency>
-              <type>eclipse-plugin</type>
               <artifactId>slf4j.osgi</artifactId>
               <version>0.0.0</version>
             </dependency>

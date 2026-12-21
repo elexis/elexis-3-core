@@ -95,11 +95,6 @@
             </dependency>
             <dependency>
               <type>eclipse-plugin</type>
-              <artifactId>com.sun.mail.jakarta.mail</artifactId>
-              <version>0.0.0</version>
-            </dependency>
-            <dependency>
-              <type>eclipse-plugin</type>
               <artifactId>org.jdom.2</artifactId>
               <version>0.0.0</version>
             </dependency>

@@ -344,11 +344,6 @@
 						</dependency>
 						<dependency>
 							<type>eclipse-plugin</type>
-							<artifactId>com.sun.mail.jakarta.mail</artifactId>
-							<version>0.0.0</version>
-						</dependency>
-						<dependency>
-							<type>eclipse-plugin</type>
 							<artifactId>com.google.guava</artifactId>
 							<version>0.0.0</version>
 						</dependency>

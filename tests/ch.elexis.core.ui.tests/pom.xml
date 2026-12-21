@@ -417,11 +417,6 @@
             </dependency>
             <dependency>
               <type>eclipse-plugin</type>
-              <artifactId>jakarta.servlet-api</artifactId>
-              <version>0.0.0</version>
-            </dependency>
-            <dependency>
-              <type>eclipse-plugin</type>
               <artifactId>org.eclipse.nebula.widgets.cdatetime</artifactId>
               <version>0.0.0</version>
             </dependency>
@@ -578,11 +573,6 @@
             <dependency>
               <type>eclipse-plugin</type>
               <artifactId>org.eclipse.equinox.registry</artifactId>
-              <version>0.0.0</version>
-            </dependency>
-            <dependency>
-              <type>eclipse-plugin</type>
-              <artifactId>com.sun.mail.jakarta.mail</artifactId>
               <version>0.0.0</version>
             </dependency>
             <dependency>
