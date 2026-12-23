@@ -37,6 +37,8 @@ before upload). Use `-U` to make maven pick up new SNAPSHOT builds.
 * `ch.elexis.core.webdav`
 * `ch.elexis.core.tasks.model`
 * `ch.elexis.core.text.docx`
+* `ch.elexis.core.jpa.entities` (hibernate flavor for maven consumers, built from the bundle's `pom-maven.xml`; the p2 site carries the eclipselink-flavored `pom.xml` build)
+* `ch.elexis.core.jpa.model` (provider-independent JPA model)
 
 
 `elexis-3-base`

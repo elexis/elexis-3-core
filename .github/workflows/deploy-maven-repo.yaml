@@ -8,6 +8,14 @@ name: Deploy Static Maven Repo
 #
 # See ch.elexis.sdk/maven-packages.md for the consumer configuration.
 # Manual dispatch only for now; tests run in build-p2-site.yaml on every push.
+#
+# The JPA bundles (ch.elexis.core.jpa.entities, ch.elexis.core.jpa.model) are
+# built in a separate step below with their dedicated poms: jpa.entities uses
+# pom-maven.xml (hibernate flavor: hibernate orm.xml, jandex, no eclipselink)
+# for maven consumers, while the p2 site keeps building it with pom.xml
+# (eclipselink static weaving) for the OSGi product. They are deliberately
+# NOT in MODULES: -am would pull jpa.entities into the reactor via jpa.model's
+# pom dependency and deploy the eclipselink-flavored pom.xml build instead.
 
 env:
   BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
@@ -52,6 +60,30 @@ jobs:
             clean deploy -DskipTests \
             -DaltDeploymentRepository=static::default::file:///usr/src/mymaven/target/maven-repo
 
+      - name: build and deploy JPA bundles (hibernate flavor, no eclipselink)
+        # Runs after the step above, which warms the m2 cache with
+        # ch.rgw.utility / ch.elexis.core / ch.elexis.core.cdi that the
+        # single-module builds resolve as maven dependencies.
+        run: |
+          docker run --rm --init \
+            -v "$(pwd)":/usr/src/mymaven \
+            -v "$(eval echo ~$USER)/m2-${{ env.BRANCH_NAME }}":/root/.m2 \
+            -w /usr/src/mymaven \
+            -e MAVEN_OPTS="-javaagent:ch.elexis.sdk/lombok-1.18.48.jar" \
+            ${{ env.DOCKER_BUILD_IMAGE }} \
+            mvn -V -B -f bundles/ch.elexis.core.jpa.entities/pom-maven.xml \
+            clean deploy -DskipTests \
+            -DaltDeploymentRepository=static::default::file:///usr/src/mymaven/target/maven-repo
+          docker run --rm --init \
+            -v "$(pwd)":/usr/src/mymaven \
+            -v "$(eval echo ~$USER)/m2-${{ env.BRANCH_NAME }}":/root/.m2 \
+            -w /usr/src/mymaven \
+            -e MAVEN_OPTS="-javaagent:ch.elexis.sdk/lombok-1.18.48.jar" \
+            ${{ env.DOCKER_BUILD_IMAGE }} \
+            mvn -V -B -f bundles/ch.elexis.core.jpa.model/pom.xml \
+            clean deploy -DskipTests \
+            -DaltDeploymentRepository=static::default::file:///usr/src/mymaven/target/maven-repo			
+
       - name: prune old snapshot builds (keep latest + 5 previous per version)
         run: |
           command -v python3 >/dev/null || { echo "python3 is required on the runner"; exit 1; }
@@ -68,7 +100,12 @@ jobs:
 
       - name: verify publication
         run: |
+          curl -fsSL "https://download.elexis.info/elexis/${{ env.BRANCH_NAME }}/maven/elexis-3-core/ch/elexis/core/ch.elexis.core.jpa.entities/maven-metadata.xml" \
+            | grep -q "ch.elexis.core.jpa.entities" \
+            && echo "jpa bundles are published" \
+            || { echo "jpa bundles are not published"; exit 1; }
           curl -fsSL "https://download.elexis.info/elexis/${{ env.BRANCH_NAME }}/maven/elexis-3-core/ch/elexis/core/ch.rgw.utility/maven-metadata.xml" \
             | grep -q "ch.rgw.utility" \
             && echo "static maven repo is reachable" \
             || { echo "published repo is not reachable"; exit 1; }
+
