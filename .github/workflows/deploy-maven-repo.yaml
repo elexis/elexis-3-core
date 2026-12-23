@@ -55,7 +55,7 @@ jobs:
       - name: prune old snapshot builds (keep latest + 5 previous per version)
         run: |
           command -v python3 >/dev/null || { echo "python3 is required on the runner"; exit 1; }
-          python3 ch.elexis.sdk/prune-maven-repo.py target/maven-repo --keep-newest 6
+          python3 .github/workflows/prune-maven-repo.py target/maven-repo --keep-newest 6
 
       - name: publish to download.elexis.info
         run: |

@@ -16,7 +16,7 @@ and as a static maven repository that requires no credentials, via
 ```
 
 The static repository keeps the latest plus the 5 previous timestamped
-SNAPSHOT builds per version (pruned by `ch.elexis.sdk/prune-maven-repo.py`
+SNAPSHOT builds per version (pruned by `.github/workflows/prune-maven-repo.py`
 before upload). Use `-U` to make maven pick up new SNAPSHOT builds.
 
 ## State of available packages
