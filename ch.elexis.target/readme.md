@@ -1,6 +1,6 @@
 # IDE Target
 
-The current used target is `2025-03-java21`
+The current used target is `2026-12-java25`
 
 ## Usage
 

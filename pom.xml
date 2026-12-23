@@ -38,21 +38,19 @@
 		<url>http://www.elexis.info</url>
 	</organization>
 	<properties>
-		<elexis.target>2025-03-java21</elexis.target>
-		<formatterConfigFile>${env.PWD}/ch.elexis.sdk/Elexis_formatter_2022_03.xml</formatterConfigFile>
-		<tycho.version>4.0.13</tycho.version>
+		<!-- target platform release, see
+		https://github.com/elexis/elexis-target (branch of the same name);
+		     resolved from the archived (self-contained) copy published at
+		     https://download.elexis.info/elexis/target/${elexis.target}/ -->
+		<elexis.target>2026-12-java25</elexis.target>
+		<formatterConfigFile>
+			${env.PWD}/ch.elexis.sdk/Elexis_formatter_2022_03.xml</formatterConfigFile>
+		<tycho.version>5.0.4</tycho.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<buildplan.plugin.version>2.2.2</buildplan.plugin.version>
 		<formatter.plugin.version>2.24.1</formatter.plugin.version>
-		<clean.plugin.version>3.4.0</clean.plugin.version>	
+		<clean.plugin.version>3.4.0</clean.plugin.version>
 	</properties>
-	<repositories>
-		<repository>
-			<id>elexis.3.target</id>
-			<url>https://download.elexis.info/elexis/target/${elexis.target}/</url>
-			<layout>p2</layout>
-		</repository>
-	</repositories>
 	<modules>
 		<module>bundles</module>
 		<module>features</module>
@@ -122,6 +120,11 @@
 				<artifactId>target-platform-configuration</artifactId>
 				<version>${tycho.version}</version>
 				<configuration>
+					<!-- every unit with its exact version, all from the archive
+					repository (no other p2 repositories) -->
+					<target>
+						<uri>https://download.elexis.info/elexis/target/${elexis.target}/ide.target</uri>
+					</target>
 					<pomDependencies>wrapAsBundle</pomDependencies>
 					<environments>
 						<environment>
@@ -208,7 +211,7 @@
 						</filesets>
 					</configuration>
 				</plugin>
-                                <plugin>
+				<plugin>
 					<groupId>org.codehaus.mojo</groupId>
 					<artifactId>build-helper-maven-plugin</artifactId>
 					<version>3.5.0</version>
@@ -221,12 +224,12 @@
 						<dependency>
 							<groupId>org.eclipse.jdt</groupId>
 							<artifactId>ecj</artifactId>
-							<version>3.38.0</version>
+							<version>3.47.0</version>
 						</dependency>
 						<dependency>
 							<groupId>org.eclipse.jdt</groupId>
 							<artifactId>org.eclipse.jdt.core</artifactId>
-							<version>3.38.0</version>
+							<version>3.47.0</version>
 						</dependency>
 						<dependency>
 							<groupId>org.projectlombok</groupId>
@@ -280,8 +283,8 @@
 					<artifactId>tycho-p2-repository-plugin</artifactId>
 					<version>${tycho.version}</version>
 					<configuration>
-  						<createArtifactRepository>true</createArtifactRepository>
- 					</configuration>
+						<createArtifactRepository>true</createArtifactRepository>
+					</configuration>
 				</plugin>
 				<plugin>
 					<groupId>org.eclipse.tycho</groupId>

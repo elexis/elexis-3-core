@@ -48,6 +48,10 @@ public class LiquibaseDBUpdater {
 	}
 
 	public boolean update() {
+		return LiquibaseContextClassLoader.run(this::doUpdate);
+	}
+
+	private boolean doUpdate() {
 		try {
 			logger.info("Updating database [" + dataSource + "] with liquibase"); //$NON-NLS-1$ //$NON-NLS-2$
 			try {
@@ -105,6 +109,14 @@ public class LiquibaseDBUpdater {
 	}
 
 	public void applyLiquibaseChangelist(Connection connection, String changelistClasspathResource)
+			throws LiquibaseException {
+		LiquibaseContextClassLoader.run(() -> {
+			doApplyLiquibaseChangelist(connection, changelistClasspathResource);
+			return null;
+		});
+	}
+
+	private void doApplyLiquibaseChangelist(Connection connection, String changelistClasspathResource)
 			throws LiquibaseException {
 		try (var database = DatabaseFactory.getInstance()
 				.findCorrectDatabaseImplementation(new JdbcConnection(connection))) {

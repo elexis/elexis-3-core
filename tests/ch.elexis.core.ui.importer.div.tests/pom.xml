@@ -322,7 +322,12 @@
             </dependency>
             <dependency>
               <type>eclipse-plugin</type>
-              <artifactId>org.eclipse.collections</artifactId>
+              <artifactId>org.eclipse.collections.api</artifactId>
+              <version>0.0.0</version>
+            </dependency>
+            <dependency>
+              <type>eclipse-plugin</type>
+              <artifactId>org.eclipse.collections.impl</artifactId>
               <version>0.0.0</version>
             </dependency>
             <dependency>

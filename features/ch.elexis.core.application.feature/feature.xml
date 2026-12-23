@@ -30,14 +30,6 @@
          id="org.eclipse.ecf.core.feature"
          version="0.0.0"/>
 
-   <includes
-         id="org.eclipse.ecf.filetransfer.feature"
-         version="0.0.0"/>
-
-   <includes
-         id="org.eclipse.ecf.filetransfer.httpclient5.feature"
-         version="0.0.0"/>
-
    <plugin
          id="ch.elexis.core.application"
          version="0.0.0"/>
@@ -456,10 +448,6 @@
          version="0.0.0"/>
 
    <plugin
-         id="com.sun.mail.jakarta.mail"
-         version="0.0.0"/>
-
-   <plugin
          id="jakarta.mail-api"
          version="0.0.0"/>
 
@@ -630,11 +618,11 @@
          version="0.0.0"/>
 
    <plugin
-         id="jakarta.servlet-api"
+         id="org.eclipse.collections.api"
          version="0.0.0"/>
 
    <plugin
-         id="org.eclipse.collections"
+         id="org.eclipse.collections.impl"
          version="0.0.0"/>
 
    <plugin
@@ -695,6 +683,21 @@
 
    <plugin
          id="org.eclipse.ecf.provider.filetransfer.httpclient5"
+         version="0.0.0"/>
+
+   <!-- formerly via the features org.eclipse.ecf.filetransfer(.httpclient5).feature (gone in 2026-12) -->
+   <plugin
+         id="org.eclipse.ecf.filetransfer"
+         version="0.0.0"/>
+
+   <plugin
+         id="org.eclipse.ecf.provider.filetransfer.httpclient5.win32"
+         os="win32"
+         version="0.0.0"/>
+
+   <plugin
+         id="org.apache.httpcomponents.client5.httpclient5-win"
+         os="win32"
          version="0.0.0"/>
 
    <plugin

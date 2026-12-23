@@ -11,6 +11,7 @@ Export-Package: ch.elexis.core.jpa.model.adapter,
  ch.elexis.core.jpa.model.util.compatibility
 Import-Package: io.quarkus.vertx;version="[3.40.0,4.0.0)";resolution:=optional,
  jakarta.enterprise.context;version="[4.0.0,5.0.0)",
+ jakarta.inject;version="[2.0.0,3.0.0)",
  jakarta.persistence;version="3.2.0",
  jakarta.persistence.criteria;version="3.2.0",
  jakarta.persistence.metamodel;version="3.2.0",
@@ -20,8 +21,8 @@ Require-Bundle: ch.rgw.utility;bundle-version="3.14.0",
  ch.elexis.core.jpa.entities;bundle-version="3.14.0",
  ch.elexis.core;bundle-version="3.14.0",
  ch.elexis.core.cdi;bundle-version="3.14.0"
-Service-Component: OSGI-INF/ch.elexis.core.jpa.model.adapter.event.EntityChangeEventListener.xml,
- OSGI-INF/ch.elexis.core.jpa.model.adapter.event.EntityChangeEventListenerEventHandler.xml
 Automatic-Module-Name: ch.elexis.core.jpa.model
 Bundle-RequiredExecutionEnvironment: JavaSE-21
 Bundle-ActivationPolicy: lazy
+Service-Component: OSGI-INF/ch.elexis.core.jpa.model.adapter.event.EntityChangeEventListener.xml,
+ OSGI-INF/ch.elexis.core.jpa.model.adapter.event.EntityChangeEventListenerEventHandler.xml

@@ -115,7 +115,6 @@
         <setEntry value="org.eclipse.jetty.client@default:default"/>
         <setEntry value="org.eclipse.jetty.deploy@default:default"/>
         <setEntry value="org.eclipse.jetty.ee10.annotations@3:true"/>
-        <setEntry value="org.eclipse.jetty.ee10.osgi.alpn.fragment@default:false"/>
         <setEntry value="org.eclipse.jetty.ee10.osgi.boot@2:true"/>
         <setEntry value="org.eclipse.jetty.ee10.plus@default:default"/>
         <setEntry value="org.eclipse.jetty.ee10.servlet@default:default"/>

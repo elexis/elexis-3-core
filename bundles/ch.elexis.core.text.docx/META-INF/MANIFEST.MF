@@ -12,15 +12,21 @@ Export-Package: ch.elexis.core.text.docx,
 Import-Package: jakarta.activation;version="[2.1.0,3.0.0)",
  jakarta.annotation;version="[2.1.0,3.0.0)",
  jakarta.enterprise.context;version="[4.0.0,5.0.0)",
+ jakarta.xml.bind;version="[4.0.0,5.0.0)",
+ jakarta.xml.bind.annotation;version="[4.0.0,5.0.0)",
+ jakarta.xml.bind.annotation.adapters;version="[4.0.0,5.0.0)",
+ jakarta.xml.bind.util;version="[4.0.0,5.0.0)",
  org.apache.commons.compress;version="[1.26.0,2.0.0)",
  org.apache.commons.compress.archivers;version="[1.26.0,2.0.0)",
  org.apache.commons.compress.archivers.zip;version="[1.26.0,2.0.0)",
  org.apache.commons.io;version="[2.16.0,3.0.0)",
  org.apache.commons.io.output;version="[2.16.0,3.0.0)",
  org.apache.commons.logging,
+ org.glassfish.jaxb.runtime.marshaller;version="[4.0.0,5.0.0)",
+ org.glassfish.jaxb.runtime.v2;version="[4.0.0,5.0.0)",
+ org.glassfish.jaxb.runtime.v2.runtime;version="[4.0.0,5.0.0)",
  org.slf4j
 Require-Bundle: ch.elexis.core;bundle-version="3.14.0"
-Service-Component: OSGI-INF/ch.elexis.core.text.docx.service.DocxTextPluginService.xml
 Bundle-Vendor: medevit.at
 Automatic-Module-Name: ch.elexis.core.text.docx
 Bundle-ClassPath: lib/docx4j-JAXB-ReferenceImpl-11.4.9.jar,
@@ -31,9 +37,6 @@ Bundle-ClassPath: lib/docx4j-JAXB-ReferenceImpl-11.4.9.jar,
  lib/xalan-interpretive-11.0.0.jar,
  lib/xalan-serializer-11.0.0.jar,
  lib/xmlgraphics-commons-2.9.jar,
- lib/jakarta.xml.bind-api-4.0.1.jar,
- lib/jaxb-impl-4.0.4.jar,
- lib/jaxb-core-4.0.4.jar,
  lib/docx4j-core-11.5.1.jar,
  lib/docx4j-openxml-objects-11.5.1.jar,
  lib/docx4j-ImportXHTML-11.4.8.jar,
@@ -48,3 +51,4 @@ Bundle-ClassPath: lib/docx4j-JAXB-ReferenceImpl-11.4.9.jar,
  .
 Bundle-RequiredExecutionEnvironment: JavaSE-21
 Bundle-ActivationPolicy: lazy
+Service-Component: OSGI-INF/ch.elexis.core.text.docx.service.DocxTextPluginService.xml

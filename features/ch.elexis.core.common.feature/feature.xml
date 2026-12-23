@@ -39,7 +39,7 @@
       <import plugin="org.apache.poi" version="3.9.0" match="greaterOrEqual"/>
       <import plugin="org.apache.poi.ooxml" version="3.9.0" match="greaterOrEqual"/>
       <import plugin="com.healthmarketscience.jackcess"/>
-      <import plugin="com.sun.mail.jakarta.mail" version="1.6.4" match="greaterOrEqual"/>
+      <import plugin="org.eclipse.angus.jakarta.mail"/>
       <import plugin="org.eclipse.emf.ecore.xmi"/>
       <import plugin="org.eclipse.persistence.core"/>
       <import plugin="org.glassfish.jersey.core.jersey-common"/>

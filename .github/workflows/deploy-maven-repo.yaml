@@ -12,7 +12,8 @@ name: Deploy Static Maven Repo
 env:
   BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
   DEPLOY_SECRET: ${{ secrets.SSH_PRIVATE_KEY_ED25519_BASE64 }}
-  DOCKER_BUILD_IMAGE: ghcr.io/elexis/docker-build:2025-03-java21
+  # build image of the target platform release (pom.xml elexis.target), see elexis-target docker/
+  DOCKER_BUILD_IMAGE: ghcr.io/elexis/docker-build:2026-12-java25
   # Single line on purpose: a folded block scalar would insert spaces that
   # break the -pl argument. -am also builds/deploys the reactor dependencies
   # of these modules, so that consumers can resolve them transitively.

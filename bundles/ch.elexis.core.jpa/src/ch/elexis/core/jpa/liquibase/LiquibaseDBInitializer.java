@@ -48,6 +48,13 @@ public class LiquibaseDBInitializer {
 	}
 
 	public void init() {
+		LiquibaseContextClassLoader.run(() -> {
+			doInit();
+			return null;
+		});
+	}
+
+	private void doInit() {
 		ResourceAccessor resourceAccessor = new ClassLoaderResourceAccessor(getClass().getClassLoader());
 
 		Liquibase liquibase = null;

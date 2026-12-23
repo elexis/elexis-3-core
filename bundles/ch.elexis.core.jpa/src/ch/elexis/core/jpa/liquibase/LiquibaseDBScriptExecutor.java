@@ -39,6 +39,10 @@ public class LiquibaseDBScriptExecutor {
 	}
 
 	public boolean execute(String changeId, String sqlScript) {
+		return LiquibaseContextClassLoader.run(() -> doExecute(changeId, sqlScript));
+	}
+
+	private boolean doExecute(String changeId, String sqlScript) {
 		CustomResourceAccessor resourceAccessor = new CustomResourceAccessor();
 		changeId = changeId + ".xml"; //$NON-NLS-1$
 		resourceAccessor.setContent(changeId, sqlScript);

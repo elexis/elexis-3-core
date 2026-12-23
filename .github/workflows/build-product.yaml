@@ -3,7 +3,8 @@ name: Build Product
 env:
   BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
   DEPLOY_SECRET: ${{ secrets.SSH_PRIVATE_KEY_ED25519_BASE64 }}
-  DOCKER_BUILD_IMAGE: ghcr.io/elexis/docker-build:2025-03-java21
+  # build image of the target platform release (pom.xml elexis.target), see elexis-target docker/
+  DOCKER_BUILD_IMAGE: ghcr.io/elexis/docker-build:2026-12-java25
 
 on: workflow_dispatch
 
@@ -15,7 +16,7 @@ jobs:
       - name: pull docker image ${{ env.DOCKER_BUILD_IMAGE }}
         run: docker pull ${{ env.DOCKER_BUILD_IMAGE }}
       - name: build using docker image ${{ env.DOCKER_BUILD_IMAGE }}
-        run: docker run --rm --init -v "$(pwd)":/usr/src/mymaven -v "$(eval echo ~$USER)/m2-${{ env.BRANCH_NAME }}":/root/.m2 -w /usr/src/mymaven -e MAVEN_OPTS="-javaagent:ch.elexis.sdk/lombok-1.18.48.jar" ${{ env.DOCKER_BUILD_IMAGE }} xvfb-run mvn -V -T 1C clean verify -B -Dmaterialize-products
+        run: docker run --rm --init -v "$(pwd)":/usr/src/mymaven -v "$(eval echo ~$USER)/m2-${{ env.BRANCH_NAME }}":/root/.m2 -w /usr/src/mymaven -e MAVEN_OPTS="-javaagent:ch.elexis.sdk/lombok-1.18.48.jar" ${{ env.DOCKER_BUILD_IMAGE }} xvfb-run mvn -V -T 1C clean verify -B -Dtycho.localArtifacts=ignore -Dmaterialize-products
       - name: upload artifacts
         run: |
           eval $(ssh-agent -s)

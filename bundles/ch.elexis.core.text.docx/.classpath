@@ -14,9 +14,6 @@
 	<classpathentry exported="true" kind="lib" path="lib/xalan-interpretive-11.0.0.jar"/>
 	<classpathentry exported="true" kind="lib" path="lib/xalan-serializer-11.0.0.jar"/>
 	<classpathentry exported="true" kind="lib" path="lib/xmlgraphics-commons-2.9.jar"/>
-	<classpathentry exported="true" kind="lib" path="lib/jakarta.xml.bind-api-4.0.1.jar"/>
-	<classpathentry exported="true" kind="lib" path="lib/jaxb-impl-4.0.4.jar"/>
-	<classpathentry exported="true" kind="lib" path="lib/jaxb-core-4.0.4.jar"/>
 	<classpathentry exported="true" kind="lib" path="lib/docx4j-core-11.5.1.jar"/>
 	<classpathentry exported="true" kind="lib" path="lib/docx4j-openxml-objects-11.5.1.jar"/>
 	<classpathentry exported="true" kind="lib" path="lib/docx4j-ImportXHTML-11.4.8.jar"/>
