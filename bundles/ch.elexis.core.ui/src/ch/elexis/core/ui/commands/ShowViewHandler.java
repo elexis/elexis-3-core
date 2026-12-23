@@ -2,14 +2,10 @@ package ch.elexis.core.ui.commands;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import org.eclipse.core.commands.AbstractHandler;
 import org.eclipse.core.commands.ExecutionEvent;
 import org.eclipse.core.commands.ExecutionException;
-import org.eclipse.core.commands.ParameterizedCommand;
-import org.eclipse.e4.core.commands.ECommandService;
-import org.eclipse.e4.core.commands.EHandlerService;
 import org.eclipse.e4.ui.model.application.MApplication;
 import org.eclipse.e4.ui.model.application.descriptor.basic.MPartDescriptor;
 import org.slf4j.LoggerFactory;
@@ -21,12 +17,6 @@ import jakarta.inject.Inject;
 public class ShowViewHandler extends AbstractHandler {
 
 	@Inject
-	private ECommandService commandService;
-
-	@Inject
-	private EHandlerService handlerService;
-
-	@Inject
 	private MApplication mApplication;
 
 	@Override
@@ -34,18 +24,7 @@ public class ShowViewHandler extends AbstractHandler {
 		CoreUiUtil.injectServices(this);
 
 		updateDescriptors();
-		callE4();
-		return null;
-	}
-
-	private void callE4() {
-		ParameterizedCommand command = commandService.createCommand("ch.elexis.core.ui.e4.command.showview", //$NON-NLS-1$
-				null);
-		if (command != null) {
-			handlerService.executeHandler(command);
-		} else {
-			LoggerFactory.getLogger(getClass()).error("Command not found"); //$NON-NLS-1$
-		}
+		return new org.eclipse.ui.handlers.ShowViewHandler().execute(event);
 	}
 
 	private void updateDescriptors() {

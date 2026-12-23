@@ -14,9 +14,6 @@
     <elements xsi:type="commands:Command" xmi:id="_DkO0MD1mEe2hc6qLS9N21g" elementId="ch.elexis.core.ui.e4.command.jfr.recorder.activate" commandName="%jfr.recorder.activate">
       <parameters xmi:id="_LVQggD1mEe2hc6qLS9N21g" elementId="booleanActivationValue" name="the boolean activation state"/>
     </elements>
-    <elements xsi:type="commands:Command" xmi:id="_TJMUgHa9EfGPlKPDa6a26g" elementId="ch.elexis.core.ui.e4.command.showview" commandName="show view">
-      <parameters xmi:id="__xOvYHa-EfGPlKPDa6a26g" elementId="org.eclipse.ui.views.showView.viewId" name="viewId"/>
-    </elements>
     <elements xsi:type="commands:Command" xmi:id="_tLji4ImEEfGDRNl95p2cjg" elementId="ch.elexis.core.ui.e4.command.clearhttpcache" commandName="HTTP Cache leeren"/>
   </fragments>
   <fragments xsi:type="fragment:StringModelFragment" xmi:id="_OS5oUI6XEeq69IgL7XvkGA" featurename="categories" parentElementId="xpath:/">
@@ -27,7 +24,6 @@
     <elements xsi:type="commands:Handler" xmi:id="_Wrv_wIGhEeuh_oRSm2ExFw" elementId="ch.elexis.core.ui.handler.part.refresh" contributionURI="bundleclass://ch.elexis.core.ui.e4/ch.elexis.core.ui.e4.handlers.RefreshPartHandler" command="_uu0MoIGgEeuh_oRSm2ExFw"/>
     <elements xsi:type="commands:Handler" xmi:id="_M-kykIcBEeutVMzWpU7zdQ" elementId="ch.elexis.core.ui.e4.handler.part.show.invoicelist" contributionURI="bundleclass://ch.elexis.core.ui.e4/ch.elexis.core.ui.e4.handlers.ShowInvoiceListHandler" command="_vKmzgIcAEeutVMzWpU7zdQ"/>
     <elements xsi:type="commands:Handler" xmi:id="_d3hh0D1mEe2hc6qLS9N21g" elementId="ch.elexis.core.ui.e4.handler.jfr.recorder.activate" contributionURI="bundleclass://ch.elexis.core.ui.e4/ch.elexis.core.ui.e4.handlers.JavaFlightRecorderActivateHandler" command="_DkO0MD1mEe2hc6qLS9N21g"/>
-    <elements xsi:type="commands:Handler" xmi:id="_s87NwHa8EfGPlKPDa6a26g" elementId="ch.elexis.core.ui.e4.handler.showview" contributionURI="bundleclass://org.eclipse.e4.ui.workbench.swt/org.eclipse.e4.ui.internal.workbench.swt.handlers.ShowViewHandler" command="_TJMUgHa9EfGPlKPDa6a26g"/>
     <elements xsi:type="commands:Handler" xmi:id="_wmyToImEEfGDRNl95p2cjg" elementId="ch.elexis.core.ui.e4.handler.clearhttpcache" contributionURI="bundleclass://ch.elexis.core.ui.e4/ch.elexis.core.ui.e4.handlers.ClearHttpCacheHandler" command="_tLji4ImEEfGDRNl95p2cjg"/>
   </fragments>
   <fragments xsi:type="fragment:StringModelFragment" xmi:id="_yTI8UD1kEe2hc6qLS9N21g" featurename="menuContributions" parentElementId="xpath:/">
