@@ -1,4 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Deploy-only pom for the static maven repository build of this bundle
+     (hibernate flavor: hibernate-orm.xml copied to orm.xml, hibernate
+     processor, jandex, no eclipselink). The RCP product build uses the
+     regular pom.xml (eclipselink static weaving) and never reads this
+     file; only the deploy job reads it:
+       mvn -f bundles/ch.elexis.core.jpa.entities/pom-maven.pom clean deploy -Dmaven.repo.skipPomGeneration=true
+     The .pom suffix is required (Tycho's pomless polyglot mapping would
+     otherwise hijack the file); the root pom's pluginManagement wires
+     skipPomGeneration to maven.repo.skipPomGeneration (default false),
+     so the deployed pom is byte-identical to this file: the curated
+     dependency list below, no p2-closure mapping, no eclipselink, no
+     slf4j.osgi poison, no sanitizing. -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">

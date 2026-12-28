@@ -9,23 +9,36 @@ name: Deploy Static Maven Repo
 # See ch.elexis.sdk/maven-packages.md for the consumer configuration.
 # Manual dispatch only for now; tests run in build-p2-site.yaml on every push.
 #
-# The JPA bundles (ch.elexis.core.jpa.entities, ch.elexis.core.jpa.model) are
-# built in a separate step below with their dedicated poms: jpa.entities uses
-# pom-maven.xml (hibernate flavor: hibernate orm.xml, jandex, no eclipselink)
-# for maven consumers, while the p2 site keeps building it with pom.xml
-# (eclipselink static weaving) for the OSGi product. They are deliberately
-# NOT in MODULES: -am would pull jpa.entities into the reactor via jpa.model's
-# pom dependency and deploy the eclipselink-flavored pom.xml build instead.
+# Every published bundle has a deploy-only pom-maven.pom with a hand-written,
+# deterministic dependency list (the declarations from pom.xml plus the
+# mapped extras consumers resolve today, with the OSGi-runtime poison
+# slf4j.osgi / org.osgi.service.log / org.eclipse.persistence.* stripped).
+# This job builds each module standalone with
+# -Dmaven.repo.skipPomGeneration=true (wired in the root pom's
+# pluginManagement, default false), so the deployed pom is byte-identical
+# to pom-maven.pom: no Tycho p2-closure mapping and no sanitizing step.
+# The RCP product build only ever reads pom.xml and is not affected.
+#
+# The modules deploy in dependency order: each deploy also installs the
+# module into the job's m2 cache, so later modules resolve their
+# ch.elexis.core:* dependencies from there. The root pom and the bundles
+# aggregator pom deploy first so the parent chain of the raw pom-maven.pom
+# poms resolves for consumers.
+#
+# ch.elexis.core.jpa.entities keeps its curated hibernate-flavor deploy pom
+# (hibernate-orm.xml copied to orm.xml, hibernate processor, jandex, no
+# eclipselink); the p2 site keeps building it with pom.xml (eclipselink
+# static weaving) for the OSGi product.
 
 env:
   BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
   DEPLOY_SECRET: ${{ secrets.SSH_PRIVATE_KEY_ED25519_BASE64 }}
-  # build image of the target platform release (pom.xml elexis.target), see elexis-target docker/
-  DOCKER_BUILD_IMAGE: ghcr.io/elexis/docker-build:2026-12-java25
+  DOCKER_BUILD_IMAGE: ghcr.io/elexis/docker-build:2025-03-java21
   # Single line on purpose: a folded block scalar would insert spaces that
-  # break the -pl argument. -am also builds/deploys the reactor dependencies
-  # of these modules, so that consumers can resolve them transitively.
-  MODULES: "ch.elexis.core.l10n,ch.rgw.utility,ch.elexis.core,ch.elexis.core.cdi,ch.elexis.core.services,ch.elexis.core.fhir.mapper.r4,ch.elexis.core.findings,ch.elexis.core.findings.util,ch.elexis.core.documents,ch.elexis.core.hl7.v2x,ch.elexis.core.importer.div,ch.elexis.core.mail,ch.elexis.core.spotlight,ch.elexis.core.webdav,ch.elexis.core.tasks.model,ch.elexis.core.text.docx"
+  # break the for loop. Space-separated directory names under bundles/, in
+  # dependency order: each module's ch.elexis.core:* dependencies appear
+  # earlier in the list and resolve from the job's m2 cache.
+  POM_MODULES: "ch.elexis.core.l10n ch.elexis.core.jcifs ch.rgw.utility ch.elexis.core ch.elexis.core.cdi ch.elexis.core.tasks.model ch.elexis.core.findings ch.elexis.core.documents ch.elexis.core.spotlight ch.elexis.core.text.docx ch.elexis.core.webdav ch.elexis.core.hl7.v2x ch.elexis.core.mail ch.elexis.core.services ch.elexis.core.fhir.mapper.r4 ch.elexis.core.importer.div ch.elexis.core.findings.util ch.elexis.core.jpa.entities ch.elexis.core.jpa.model"
 
 on:
   workflow_dispatch:
@@ -47,23 +60,21 @@ jobs:
       - name: pull docker image ${{ env.DOCKER_BUILD_IMAGE }}
         run: docker pull ${{ env.DOCKER_BUILD_IMAGE }}
 
-      - name: build and deploy to local file repository
+      - name: clean local file repository
+        run: rm -rf target/maven-repo
+
+      - name: deploy root pom (consumer parent chain, warms m2)
         run: |
-          rm -rf target/maven-repo
           docker run --rm --init \
             -v "$(pwd)":/usr/src/mymaven \
             -v "$(eval echo ~$USER)/m2-${{ env.BRANCH_NAME }}":/root/.m2 \
             -w /usr/src/mymaven \
             -e MAVEN_OPTS="-javaagent:ch.elexis.sdk/lombok-1.18.48.jar" \
             ${{ env.DOCKER_BUILD_IMAGE }} \
-            mvn -V -B -T 1C -f bundles/pom.xml -pl ${{ env.MODULES }} -am \
-            clean deploy -DskipTests \
+            mvn -V -B -N -f pom.xml deploy -DskipTests \
             -DaltDeploymentRepository=static::default::file:///usr/src/mymaven/target/maven-repo
 
-      - name: build and deploy JPA bundles (hibernate flavor, no eclipselink)
-        # Runs after the step above, which warms the m2 cache with
-        # ch.rgw.utility / ch.elexis.core / ch.elexis.core.cdi that the
-        # single-module builds resolve as maven dependencies.
+      - name: deploy bundles aggregator pom (consumer parent chain, warms m2)
         run: |
           docker run --rm --init \
             -v "$(pwd)":/usr/src/mymaven \
@@ -71,18 +82,22 @@ jobs:
             -w /usr/src/mymaven \
             -e MAVEN_OPTS="-javaagent:ch.elexis.sdk/lombok-1.18.48.jar" \
             ${{ env.DOCKER_BUILD_IMAGE }} \
-            mvn -V -B -f bundles/ch.elexis.core.jpa.entities/pom-maven.xml \
-            clean deploy -DskipTests \
+            mvn -V -B -N -f bundles/pom.xml deploy -DskipTests \
             -DaltDeploymentRepository=static::default::file:///usr/src/mymaven/target/maven-repo
-          docker run --rm --init \
-            -v "$(pwd)":/usr/src/mymaven \
-            -v "$(eval echo ~$USER)/m2-${{ env.BRANCH_NAME }}":/root/.m2 \
-            -w /usr/src/mymaven \
-            -e MAVEN_OPTS="-javaagent:ch.elexis.sdk/lombok-1.18.48.jar" \
-            ${{ env.DOCKER_BUILD_IMAGE }} \
-            mvn -V -B -f bundles/ch.elexis.core.jpa.model/pom.xml \
-            clean deploy -DskipTests \
-            -DaltDeploymentRepository=static::default::file:///usr/src/mymaven/target/maven-repo			
+
+      - name: build and deploy modules (deterministic pom-maven.pom poms)
+        run: |
+          for m in ${{ env.POM_MODULES }}; do
+            docker run --rm --init \
+              -v "$(pwd)":/usr/src/mymaven \
+              -v "$(eval echo ~$USER)/m2-${{ env.BRANCH_NAME }}":/root/.m2 \
+              -w /usr/src/mymaven \
+              -e MAVEN_OPTS="-javaagent:ch.elexis.sdk/lombok-1.18.48.jar" \
+              ${{ env.DOCKER_BUILD_IMAGE }} \
+              mvn -V -B -f bundles/$m/pom-maven.pom clean deploy -DskipTests \
+              -Dmaven.repo.skipPomGeneration=true \
+              -DaltDeploymentRepository=static::default::file:///usr/src/mymaven/target/maven-repo || exit 1
+          done
 
       - name: prune old snapshot builds (keep latest + 5 previous per version)
         run: |
@@ -104,8 +119,7 @@ jobs:
             | grep -q "ch.elexis.core.jpa.entities" \
             && echo "jpa bundles are published" \
             || { echo "jpa bundles are not published"; exit 1; }
-          curl -fsSL "https://download.elexis.info/elexis/${{ env.BRANCH_NAME }}/maven/elexis-3-core/ch/elexis/core/ch.rgw.utility/maven-metadata.xml" \
-            | grep -q "ch.rgw.utility" \
+          curl -fsSL "https://download.elexis.info/elexis/${{ env.BRANCH_NAME }}/maven/elexis-3-core/ch/elexis/core/ch.elexis.core/maven-metadata.xml" \
+            | grep -q "ch.elexis.core" \
             && echo "static maven repo is reachable" \
             || { echo "published repo is not reachable"; exit 1; }
-

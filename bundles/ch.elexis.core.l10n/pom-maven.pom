@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Deploy-only pom for the static maven repository build of this bundle.
+     The RCP product build uses the regular pom.xml and never reads this file; only the
+     deploy job reads it:
+       mvn -f bundles/ch.elexis.core.l10n/pom-maven.pom clean deploy -Dmaven.repo.skipPomGeneration=true
+     The .pom suffix is required: Tycho's pomless polyglot mapping would
+     otherwise hijack any pom file not named pom.xml in a bundle directory
+     without pom.xml. The root pom's pluginManagement wires tycho's
+     skipPomGeneration to the maven.repo.skipPomGeneration property
+     (default false, so product builds are unchanged), which keeps the
+     deployed pom byte-identical to this file: deterministic dependency
+     list, no p2-closure mapping, no OSGi-runtime poison, no sanitizing.
+     Dependencies: the declarations from pom.xml first, then the mapped
+     extras consumers resolve today (slf4j.osgi / org.osgi.service.log /
+     org.eclipse.persistence.* stripped). -->
+<project
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd"
+	xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>ch.elexis.core</groupId>
+		<artifactId>ch.elexis.core.bundles</artifactId>
+		<version>3.14.0-SNAPSHOT</version>
+	</parent>
+	<artifactId>ch.elexis.core.l10n</artifactId>
+	<packaging>eclipse-plugin</packaging>
+	<name>[bundle] I18n</name>
+	<organization>
+		<name>elexis.info</name>
+	</organization>
+	<build>
+		<sourceDirectory>src</sourceDirectory>
+		<resources>
+			<resource>
+				<!-- to include messages.properties-->
+				<directory>src/</directory>
+				<excludes>
+					<exclude>**/*.java</exclude>
+				</excludes>
+			</resource>
+		</resources>
+
+	</build>
+</project>
