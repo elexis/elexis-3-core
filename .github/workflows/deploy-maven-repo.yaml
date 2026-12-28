@@ -26,8 +26,9 @@ name: Deploy Static Maven Repo
 # poms resolves for consumers.
 #
 # ch.elexis.core.jpa.entities keeps its curated hibernate-flavor deploy pom
-# (hibernate-orm.xml copied to orm.xml, hibernate processor, jandex, no
-# eclipselink); the p2 site keeps building it with pom.xml (eclipselink
+# (hibernate-orm.xml copied to orm.xml, hibernate processor generating the
+# static JPA metamodel (*_ classes) into src-gen, jandex, no eclipselink);
+# the p2 site keeps building it with pom.xml (eclipselink
 # static weaving) for the OSGi product.
 
 env:

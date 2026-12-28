@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Deploy-only pom for the static maven repository build of this bundle
      (hibernate flavor: hibernate-orm.xml copied to orm.xml, hibernate
-     processor, jandex, no eclipselink). The RCP product build uses the
+     processor generating the static JPA metamodel, jandex, no eclipselink).
+     The RCP product build uses the
      regular pom.xml (eclipselink static weaving) and never reads this
      file; only the deploy job reads it:
        mvn -f bundles/ch.elexis.core.jpa.entities/pom-maven.pom clean deploy -Dmaven.repo.skipPomGeneration=true
@@ -10,7 +11,15 @@
      skipPomGeneration to maven.repo.skipPomGeneration (default false),
      so the deployed pom is byte-identical to this file: the curated
      dependency list below, no p2-closure mapping, no eclipselink, no
-     slf4j.osgi poison, no sanitizing. -->
+     slf4j.osgi poison, no sanitizing.
+     The static JPA metamodel (*_ classes) is generated into src-gen/ by
+     maven-processor-plugin running the hibernate processor at
+     generate-sources and compiled into the jar by Tycho via the src-gen/
+     source folder in build.properties (a maven-compiler-plugin
+     annotationProcessorPaths block would be inert under Tycho) - the same
+     mechanism the product pom.xml uses there with the eclipselink
+     processor. src-gen/ is wiped on clean so no stale metamodel survives
+     on a self-hosted runner. -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
@@ -41,17 +50,31 @@
 		<sourceDirectory>src</sourceDirectory>
 		<plugins>
 			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-compiler-plugin</artifactId>
-				<configuration>
-					<annotationProcessorPaths>
-						<path>
-							<groupId>org.hibernate.orm</groupId>
-							<artifactId>hibernate-processor</artifactId>
-							<version>${hibernate.version}</version>
-						</path>
-					</annotationProcessorPaths>
-				</configuration>
+				<groupId>org.bsc.maven</groupId>
+				<artifactId>maven-processor-plugin</artifactId>
+				<version>5.1</version>
+				<executions>
+					<execution>
+						<id>hibernate-jpa-metamodel</id>
+						<goals>
+							<goal>process</goal>
+						</goals>
+						<phase>generate-sources</phase>
+						<configuration>
+							<processors>
+								<processor>org.hibernate.processor.HibernateProcessor</processor>
+							</processors>
+							<outputDirectory>${basedir}/src-gen</outputDirectory>
+						</configuration>
+					</execution>
+				</executions>
+				<dependencies>
+					<dependency>
+						<groupId>org.hibernate.orm</groupId>
+						<artifactId>hibernate-processor</artifactId>
+						<version>${hibernate.version}</version>
+					</dependency>
+				</dependencies>
 			</plugin>
 			<plugin>
 				<groupId>io.smallrye</groupId>
@@ -72,6 +95,9 @@
 					<filesets>
 						<fileset>
 							<directory>src/main/resources/target/</directory>
+						</fileset>
+						<fileset>
+							<directory>${basedir}/src-gen</directory>
 						</fileset>
 					</filesets>
 				</configuration>
